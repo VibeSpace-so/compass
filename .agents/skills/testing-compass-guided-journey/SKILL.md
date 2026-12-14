@@ -17,8 +17,8 @@ Tests the AI-guided journey system: core memories (save/display/encrypt), stage 
 ## Devin Secrets Needed
 
 - `GROQ_API_KEY` — for LLM-powered chat testing (fallback: `GROQ_API_KEY_BACKUP`)
-- `GOOGLE_API_KEY` — useful fallback provider once the Groq free-tier TPM cap is hit;
-  in practice the Groq quota runs out mid-audit, so plan to add a Gemini key via the UI
+- `AI_GATEWAY_API_KEY` — Groq quota fallback via the custom provider; use
+  `openai/gpt-4o-mini`, not a Gateway Google model.
 - `PERPLEXITY_API_KEY` — not currently available; needed to test real Perplexity search
 
 ## Test Setup
@@ -119,7 +119,6 @@ the committed value may 404 even with a perfectly valid key. Symptoms in the cha
 **Diagnose before blaming the key:**
 ```bash
 curl -s -H "Authorization: Bearer $GROQ_API_KEY" https://api.groq.com/openai/v1/models | jq -r '.data[].id'
-curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$GOOGLE_API_KEY" | jq -r '.models[].name'
 ```
 **Workaround for testing only:** temporarily point the model at a currently-listed one (e.g.
 `openai/gpt-oss-20b` for Groq) and **`git checkout -- lib/chat-service.ts` before finishing** so the
@@ -134,6 +133,9 @@ Free-tier Groq keys have a low TPM cap (~8k). The Compass system prompt is large
 tool-call card.
 
 ### Google/Gemini path: Search grounding + function calling in one request
+
+This path is end-user BYOK only. Do not exercise it with organization AI Studio
+keys or Gateway Google models. Our Google calls use Vertex AI on `venture-miner`.
 
 On older code Gemini returned `400 Built-in tools ({google_search}) and Function Calling cannot be
 combined in the same request.` The combination is opt-in on current models via
@@ -173,7 +175,7 @@ localStorage.getItem('vibe-compass-project-enc-<projectId>-byok-<provider>').len
 
 If the length is short, click `edit`, `ctrl+a`, `Delete`, retype, and re-verify. A quick way to
 tell a mangled key from a real provider problem: `curl` the same endpoint from the shell with the
-env key (e.g. `-H "x-goog-api-key: $GOOGLE_API_KEY"`); a 200 there plus a 401 in the browser means
+Groq bearer key; a 200 there plus a 401 in the browser means
 the stored key is mangled, not the code.
 
 ### Sending a chat message right after closing a modal can no-op

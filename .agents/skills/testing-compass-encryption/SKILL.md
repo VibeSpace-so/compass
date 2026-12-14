@@ -126,4 +126,4 @@ those need a mid-turn failure such as a rate-limited-but-valid key.
 - If unlock always fails, verify the salt stored in `vibe-compass-project-salt-{id}` matches what was used during encryption setup
 
 ## Devin Secrets Needed
-None required for basic encryption testing. For LLM chat testing, a valid Groq/OpenAI/Gemini API key is needed (stored per-project via BYOK settings).
+None required for basic encryption testing. For internal LLM chat testing, use a Groq or OpenAI key (stored per-project via BYOK settings). The built-in Gemini option is for end users' own credentials, not organization keys.
